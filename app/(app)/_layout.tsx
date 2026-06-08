@@ -83,6 +83,7 @@ export default function AppLayout() {
       <Tabs.Screen name="profile" options={{ href: null }} />
       <Tabs.Screen name="zakat" options={{ href: null }} />
       <Tabs.Screen name="calendar" options={{ href: null }} />
+      <Tabs.Screen name="period-tracker" options={{ href: null }} />
     </Tabs>
   );
 }

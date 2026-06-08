@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
   BookOpenText, MessageSquare, Clock, ChevronRight, Star, Flame, Trophy,
-  BookMarked, CalendarDays, BookHeart, Calculator, Calendar,
+  BookMarked, CalendarDays, BookHeart, Calculator, Calendar, Heart,
 } from "lucide-react-native";
 import { api } from "../../convex/_generated/api";
 import { useAuth } from "@/contexts/auth";
@@ -46,6 +46,7 @@ export default function DashboardScreen() {
     { icon: BookHeart,   label: t({ en: "Journal", fr: "Journal" }),       href: "/(app)/journal" as const },
     { icon: Calculator,  label: t({ en: "Zakat", fr: "Zakat" }),           href: "/(app)/zakat" as const },
     { icon: Calendar,    label: t({ en: "Calendar", fr: "Calendrier" }),   href: "/(app)/calendar" as const },
+    { icon: Heart,       label: t({ en: "Cycle", fr: "Cycle" }),           href: "/(app)/period-tracker" as const },
   ];
 
   return (
