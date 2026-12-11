@@ -21,7 +21,7 @@ Notifications.setNotificationHandler({
 // Android 8.0+ requires a notification channel
 if (Platform.OS === "android") {
   Notifications.setNotificationChannelAsync("default", {
-    name: "GëstuSaDine",
+    name: "XamSaDine",
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: "#059669",

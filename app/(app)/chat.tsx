@@ -8,6 +8,7 @@ import { useAction } from "convex/react";
 import { Send, Bot, User } from "lucide-react-native";
 import Markdown from "react-native-markdown-display";
 import { api } from "../../convex/_generated/api";
+import { useLocalSearchParams } from "expo-router";
 import { useLanguage } from "@/contexts/language";
 import { Colors } from "@/constants/colors";
 
@@ -16,8 +17,10 @@ type Message = { id: string; role: "user" | "assistant"; content: string };
 export default function ChatScreen() {
   const { language, t } = useLanguage();
   const generate = useAction(api.llm.generate);
+  const { q } = useLocalSearchParams<{ q?: string }>();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  // Prefill from the dashboard ask bar (?q=...) so the first question is ready to send.
+  const [input, setInput] = useState(q ?? "");
   const [loading, setLoading] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 

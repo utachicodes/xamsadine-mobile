@@ -1,10 +1,12 @@
-import { ScrollView, View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { useState } from "react";
+import { ScrollView, View, Text, TextInput, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useQuery } from "convex/react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
   BookOpenText, MessageSquare, Clock, ChevronRight, Star, Flame, Trophy,
   BookMarked, CalendarDays, BookHeart, Calculator, Calendar, Heart,
+  Send, ShieldCheck, Coins, MoonStar,
 } from "lucide-react-native";
 import { api } from "../../convex/_generated/api";
 import { useAuth } from "@/contexts/auth";
@@ -40,6 +42,48 @@ export default function DashboardScreen() {
     { icon: Clock, label: t({ en: "Prayer", fr: "Prière" }),           href: "/(app)/prayer-times" as const },
   ];
 
+  // Chat-first: ask the Council before browsing tiles (mirrors the web hero).
+  const [askText, setAskText] = useState("");
+  const askCouncil = (question: string) => {
+    const text = question.trim();
+    router.push((text ? `/(app)/chat?q=${encodeURIComponent(text)}` : "/(app)/chat") as never);
+  };
+
+  const councilTools = [
+    {
+      icon: BookOpenText,
+      label: t({ en: "Explain verse", fr: "Expliquer un verset" }),
+      prompt: t({
+        en: "Explain verse 2:255 (Ayat al-Kursi) in simple words",
+        fr: "Explique simplement le verset 2:255 (Ayat al-Kursi)",
+      }),
+    },
+    {
+      icon: ShieldCheck,
+      label: t({ en: "Verify hadith", fr: "Vérifier un hadith" }),
+      prompt: t({
+        en: "How can I verify the authenticity of the hadith 'Actions are but by intentions'?",
+        fr: "Comment vérifier l'authenticité du hadith « Les actes ne valent que par leurs intentions » ?",
+      }),
+    },
+    {
+      icon: MoonStar,
+      label: t({ en: "Maghrib sunnahs", fr: "Sunnahs du Maghrib" }),
+      prompt: t({
+        en: "How many sunnah prayers are prayed after Maghrib?",
+        fr: "Combien de prières sunnah après le Maghrib ?",
+      }),
+    },
+    {
+      icon: Coins,
+      label: t({ en: "Zakat nisab", fr: "Seuil de la zakat" }),
+      prompt: t({
+        en: "What is the zakat nisab today and how is it calculated?",
+        fr: "Quel est le seuil (nisab) de la zakat aujourd'hui et comment est-il calculé ?",
+      }),
+    },
+  ];
+
   const moreActions = [
     { icon: BookMarked,  label: t({ en: "Library", fr: "Bibliothèque" }),  href: "/(app)/library" as const },
     { icon: CalendarDays, label: t({ en: "Events", fr: "Événements" }),    href: "/(app)/events" as const },
@@ -65,6 +109,44 @@ export default function DashboardScreen() {
             {profile?.full_name?.split(" ")[0] ?? t({ en: "Welcome", fr: "Bienvenue" })}
           </Text>
         </View>
+
+        {/* Ask the Council — chat-first entry (question is prefilled in chat) */}
+        <View className="mx-5 mb-3 flex-row items-center bg-white border border-border rounded-full pl-4 pr-1.5 py-1.5">
+          <TextInput
+            value={askText}
+            onChangeText={setAskText}
+            placeholder={t({ en: "Ask the Council… e.g. Why do we pray?", fr: "Posez une question au Conseil… ex. Pourquoi prier ?" })}
+            placeholderTextColor={Colors.placeholder}
+            returnKeyType="search"
+            onSubmitEditing={() => askCouncil(askText)}
+            className="flex-1 text-sm text-foreground"
+          />
+          <TouchableOpacity
+            onPress={() => askCouncil(askText)}
+            className="bg-primary rounded-full px-4 py-2.5 flex-row items-center gap-1.5"
+          >
+            <Send size={14} color="white" />
+            <Text className="text-white text-sm font-sans-medium">{t({ en: "Ask", fr: "Demander" })}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="mb-5"
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+        >
+          {councilTools.map((tool) => (
+            <TouchableOpacity
+              key={tool.label}
+              onPress={() => askCouncil(tool.prompt)}
+              className="flex-row items-center gap-1.5 border border-border bg-white rounded-full px-3.5 py-2"
+            >
+              <tool.icon size={14} color={Colors.primary} />
+              <Text className="text-xs font-sans-medium text-foreground">{tool.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
 
         {/* Gamification Card */}
         {stats && (

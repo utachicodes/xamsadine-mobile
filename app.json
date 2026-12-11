@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "GëstuSaDine",
-    "slug": "gestusadine",
+    "name": "XamSaDine",
+    "slug": "xamsadine",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "gestusadine",
+    "scheme": "xamsadine",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/images/splash.png",
@@ -15,7 +15,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.utachiindustries.gestusadine",
+      "bundleIdentifier": "com.utachiindustries.xamsadine",
       "buildNumber": "1",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Used to calculate accurate prayer times for your location.",
@@ -30,7 +30,7 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#faf7f0"
       },
-      "package": "com.utachiindustries.gestusadine"
+      "package": "com.utachiindustries.xamsadine"
     },
     "web": {
       "bundler": "metro",
