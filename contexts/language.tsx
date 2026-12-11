@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export type Language = "en" | "fr";
+export type Language = "en" | "fr" | "ar";
 
-type Loc = { en: string; fr: string };
+type Loc = { en: string; fr: string; ar?: string };
 
 interface LanguageContextType {
   language: Language;
@@ -18,7 +18,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem("language").then((val) => {
-      if (val === "en" || val === "fr") setLanguageState(val);
+      if (val === "en" || val === "fr" || val === "ar") setLanguageState(val);
     });
   }, []);
 
@@ -28,7 +28,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }
 
   function t(loc: Loc): string {
-    return loc[language] ?? loc.en;
+    return (loc as Record<string, string | undefined>)[language] ?? loc.en;
   }
 
   return (

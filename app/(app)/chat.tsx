@@ -1,14 +1,15 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, FlatList,
-  KeyboardAvoidingView, Platform, ActivityIndicator,
+  KeyboardAvoidingView, Platform, ActivityIndicator, Share,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Send, Bot, User, Eye, EyeOff } from "lucide-react-native";
+import { Send, Bot, User, Eye, EyeOff, Share2, X } from "lucide-react-native";
 import Markdown from "react-native-markdown-display";
 import { api } from "../../convex/_generated/api";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { getGuestKey } from "@/lib/guest";
 import { useLanguage } from "@/contexts/language";
 import { Colors } from "@/constants/colors";
 
@@ -37,7 +38,7 @@ function parseSources(content: string): { body: string; sources: Source[] } {
   return { body, sources };
 }
 
-export default function ChatScreen() {
+export function ChatView({ guest = false }: { guest?: boolean }) {
   const { language, t } = useLanguage();
   const generate = useAction(api.llm.generate);
   const { q } = useLocalSearchParams<{ q?: string }>();
@@ -47,10 +48,16 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [incognito, setIncognito] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [guestAnswers, setGuestAnswers] = useState(0);
+  const router = useRouter();
+  const ephemeral = guest || incognito;
   const flatListRef = useRef<FlatList>(null);
 
   const createConversation = useMutation(api.conversations.create);
   const addMessage = useMutation(api.conversations.addMessage);
+  const createShareLink = useMutation(api.conversations.createShareLink);
+  const revokeShareLink = useMutation(api.conversations.revokeShareLink);
   const serverMessages = useQuery(
     api.conversations.getMessages,
     conversationId ? { conversationId: conversationId as any } : "skip",
@@ -71,6 +78,23 @@ export default function ChatScreen() {
     }
   }, [serverMessages]);
 
+  const handleShare = async () => {
+    if (!conversationId) return;
+    try {
+      const token = await createShareLink({ conversationId: conversationId as any });
+      setShared(true);
+      await Share.share({ message: `https://www.xamsadine.ai/s/${token}` });
+    } catch { /* share dismissed/failed — link remains valid server-side */ }
+  };
+
+  const handleRevokeShare = async () => {
+    if (!conversationId) return;
+    try {
+      await revokeShareLink({ conversationId: conversationId as any });
+      setShared(false);
+    } catch { /* ignore */ }
+  };
+
   const toggleIncognito = () => {
     if (!incognito) {
       setConversationId(null);
@@ -90,9 +114,16 @@ export default function ChatScreen() {
 
     try {
       const history = [...messages, userMsg].map(({ role, content }) => ({ role, content }));
-      if (incognito) {
-        // Ephemeral path (parity with web incognito): nothing persisted.
-        const response = await generate({ messages: history, language });
+      if (ephemeral) {
+        // Ephemeral path (web incognito/guest parity): nothing persisted.
+        // Guests send their capped device key; the server enforces 3/day
+        // per key + a global daily budget.
+        const response = await generate({
+          messages: history,
+          language,
+          guestKey: guest ? await getGuestKey() : undefined,
+        } as any);
+        if (guest) setGuestAnswers((n) => n + 1);
         setMessages((prev) => [
           ...prev,
           {
@@ -125,7 +156,7 @@ export default function ChatScreen() {
     } finally {
       setLoading(false);
     }
-  }, [input, messages, loading, generate, language, incognito, conversationId, createConversation, addMessage]);
+  }, [input, messages, loading, generate, language, ephemeral, guest, conversationId, createConversation, addMessage]);
 
   const renderItem = useCallback(({ item }: { item: Message }) => {
     const isUser = item.role === "user";
@@ -176,21 +207,47 @@ export default function ChatScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
       <View className="px-5 py-4 border-b border-border bg-white flex-row items-center justify-between">
         <View>
-          <Text className="text-lg font-sans-bold text-foreground">{t({ en: "The Council", fr: "Le Conseil" })}</Text>
+          <Text className="text-lg font-sans-bold text-foreground">{t({ en: "The Council", fr: "Le Conseil", ar: "المجلس" })}</Text>
           <Text className="text-xs text-muted-foreground font-sans">
-            {incognito
-              ? t({ en: "Private — this chat is not saved", fr: "Privé — discussion non enregistrée" })
-              : t({ en: "Islamic knowledge assistant", fr: "Assistant de connaissances islamiques" })}
+            {guest
+              ? t({ en: "Guest mode — free questions capped daily", fr: "Mode invité — questions gratuites limitées par jour", ar: "وضع الضيف — أسئلة مجانية محدودة يوميًا" })
+              : incognito
+                ? t({ en: "Private — this chat is not saved", fr: "Privé — discussion non enregistrée", ar: "خاص — هذه المحادثة لا تُحفظ" })
+                : t({ en: "Islamic knowledge assistant", fr: "Assistant de connaissances islamiques", ar: "مساعد المعرفة الإسلامية" })}
           </Text>
         </View>
-        <TouchableOpacity
-          onPress={toggleIncognito}
-          accessibilityLabel={t({ en: "Incognito mode", fr: "Mode navigation privée" })}
-          accessibilityState={{ selected: incognito }}
-          className={`h-9 w-9 rounded-full items-center justify-center border ${incognito ? "border-primary bg-emerald-50" : "border-border"}`}
-        >
-          {incognito ? <EyeOff size={17} color={Colors.primary} /> : <Eye size={17} color={Colors.mutedForeground ?? Colors.primary} />}
-        </TouchableOpacity>
+        <View className="flex-row items-center gap-2">
+          {conversationId && !ephemeral && (
+            <>
+              <TouchableOpacity
+                onPress={handleShare}
+                accessibilityLabel={t({ en: "Share conversation", fr: "Partager la conversation", ar: "مشاركة المحادثة" })}
+                className="h-9 w-9 rounded-full items-center justify-center border border-border"
+              >
+                <Share2 size={17} color={Colors.primary} />
+              </TouchableOpacity>
+              {shared && (
+                <TouchableOpacity
+                  onPress={handleRevokeShare}
+                  accessibilityLabel={t({ en: "Revoke share link", fr: "Révoquer le lien", ar: "إلغاء رابط المشاركة" })}
+                  className="h-9 w-9 rounded-full items-center justify-center border border-border"
+                >
+                  <X size={17} color={Colors.mutedForeground ?? Colors.primary} />
+                </TouchableOpacity>
+              )}
+            </>
+          )}
+          {!guest && (
+            <TouchableOpacity
+              onPress={toggleIncognito}
+              accessibilityLabel={t({ en: "Incognito mode", fr: "Mode navigation privée", ar: "الوضع الخاص" })}
+              accessibilityState={{ selected: incognito }}
+              className={`h-9 w-9 rounded-full items-center justify-center border ${incognito ? "border-primary bg-emerald-50" : "border-border"}`}
+            >
+              {incognito ? <EyeOff size={17} color={Colors.primary} /> : <Eye size={17} color={Colors.mutedForeground ?? Colors.primary} />}
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <KeyboardAvoidingView
@@ -204,12 +261,13 @@ export default function ChatScreen() {
               <Bot size={32} color={Colors.primary} />
             </View>
             <Text className="text-xl font-sans-bold text-foreground text-center mb-2">
-              {t({ en: "Ask the Council", fr: "Interrogez le Conseil" })}
+              {t({ en: "Ask the Council", fr: "Interrogez le Conseil", ar: "اسأل المجلس" })}
             </Text>
             <Text className="text-muted-foreground font-sans text-center text-base leading-relaxed">
               {t({
                 en: "Get answers to your Islamic questions grounded in Quran, Sunnah and scholarly consensus.",
-                fr: "Obtenez des réponses à vos questions islamiques fondées sur le Coran, la Sunna et le consensus des savants."
+                fr: "Obtenez des réponses à vos questions islamiques fondées sur le Coran, la Sunna et le consensus des savants.",
+                ar: "احصل على إجابات لأسئلتك الإسلامية مؤسسة على القرآن والسنة وإجماع العلماء.",
               })}
             </Text>
           </View>
@@ -235,11 +293,31 @@ export default function ChatScreen() {
           </View>
         )}
 
+        {guest && guestAnswers >= 2 && (
+          <View className="mx-4 mb-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+            <Text className="text-sm font-sans-medium text-emerald-900 text-center">
+              {t({
+                en: "Enjoying the Council? Create a free account to save conversations and ask more.",
+                fr: "Le Conseil vous plaît ? Créez un compte gratuit pour sauvegarder vos conversations et poser plus de questions.",
+                ar: "أعجبك المجلس؟ أنشئ حسابًا مجانيًا لحفظ محادثاتك وطرح المزيد من الأسئلة.",
+              })}
+            </Text>
+            <TouchableOpacity
+              onPress={() => router.push("/(auth)/login" as never)}
+              className="mt-2 self-center rounded-full bg-primary px-4 py-2"
+            >
+              <Text className="text-white text-xs font-sans-semibold">
+                {t({ en: "Create free account", fr: "Créer un compte gratuit", ar: "إنشاء حساب مجاني" })}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Input */}
         <View className="px-4 py-3 border-t border-border bg-white flex-row items-end gap-3">
           <TextInput
             className="flex-1 bg-muted rounded-xl px-4 py-3 text-foreground font-sans text-base max-h-28"
-            placeholder={t({ en: "Ask an Islamic question…", fr: "Posez une question islamique…" })}
+            placeholder={t({ en: "Ask an Islamic question…", fr: "Posez une question islamique…", ar: "اسأل سؤالًا إسلاميًا…" })}
             placeholderTextColor={Colors.placeholder}
             value={input}
             onChangeText={setInput}
@@ -260,4 +338,8 @@ export default function ChatScreen() {
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+export default function ChatScreen() {
+  return <ChatView />;
 }

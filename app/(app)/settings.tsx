@@ -171,7 +171,7 @@ export default function SettingsScreen() {
             border={false}
             right={
               <View className="flex-row gap-2">
-                {(["en", "fr"] as const).map((l) => (
+                {(["en", "fr", "ar"] as const).map((l) => (
                   <TouchableOpacity
                     key={l}
                     onPress={() => setLanguage(l)}

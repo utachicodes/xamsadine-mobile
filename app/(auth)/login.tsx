@@ -219,6 +219,14 @@ export default function LoginScreen() {
                   </Text>
               }
             </TouchableOpacity>
+
+            {/* Guest entry (#4 parity with web): capped anonymous chat */}
+            <TouchableOpacity
+              onPress={() => router.push("/guest-chat" as never)}
+              className="rounded-xl py-3 items-center"
+            >
+              <Text className="text-primary font-sans-semibold text-sm">Continue as guest</Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
