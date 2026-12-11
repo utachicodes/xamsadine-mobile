@@ -52,6 +52,32 @@ const SYMPTOMS = [
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 type TabId = "overview" | "log" | "qadaa";
+
+// Return shapes of convex/periodTracker.ts (server repo; tables in convex/schema.ts).
+// This mobile repo only carries convex/_generated/, whose api.d.ts imports the
+// absent server modules, so useQuery does not infer these types here.
+type PeriodCycle = {
+  _id: string;
+  startDate: number;
+  endDate?: number;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+};
+type SawmQadaaRow = {
+  _id: string;
+  ramadanDate: number;
+  ramadanYear: number;
+  completedAt?: number;
+  createdAt: number;
+};
+type QadaaYearSummary = { owed: number; completed: number; dates: number[] };
+type QadaaSummary = {
+  totalOwed: number;
+  totalCompleted: number;
+  byYear: Record<string, QadaaYearSummary>;
+  rows: SawmQadaaRow[];
+};
 const TABS: { id: TabId; en: string; fr: string }[] = [
   { id: "overview", en: "Overview", fr: "Aperçu" },
   { id: "log",      en: "Log",      fr: "Journal" },
@@ -68,9 +94,9 @@ export default function PeriodTrackerScreen() {
   // ── queries ──────────────────────────────────────────────────────────────
   const settings     = useQuery(api.periodTracker.getSettings);
   const activeCycle  = useQuery(api.periodTracker.getActiveCycle);
-  const cycles       = useQuery(api.periodTracker.getCycles, { limit: 6 });
+  const cycles       = useQuery(api.periodTracker.getCycles, { limit: 6 }) as unknown as PeriodCycle[] | undefined;
   const todayLog     = useQuery(api.periodTracker.getTodayLog);
-  const qadaaSummary = useQuery(api.periodTracker.getQadaaSummary);
+  const qadaaSummary = useQuery(api.periodTracker.getQadaaSummary) as unknown as QadaaSummary | null | undefined;
 
   // ── mutations ─────────────────────────────────────────────────────────────
   const startCycle          = useMutation(api.periodTracker.startCycle);
