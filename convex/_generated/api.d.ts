@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as authz from "../authz.js";
 import type * as classes from "../classes.js";
 import type * as config from "../config.js";
+import type * as conversations from "../conversations.js";
 import type * as crons from "../crons.js";
 import type * as daily from "../daily.js";
 import type * as dailyScheduler from "../dailyScheduler.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   authz: typeof authz;
   classes: typeof classes;
   config: typeof config;
+  conversations: typeof conversations;
   crons: typeof crons;
   daily: typeof daily;
   dailyScheduler: typeof dailyScheduler;
