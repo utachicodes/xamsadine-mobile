@@ -77,7 +77,7 @@ export default function LoginScreen() {
           <View className="flex-1 px-6 pt-12 pb-8">
             {/* Header */}
             <View className="items-center mb-10">
-              <Text className="text-3xl font-sans-bold text-primary mb-2">GëstuSaDine</Text>
+              <Text className="text-3xl font-sans-bold text-primary mb-2">XamSaDine</Text>
               <Text className="text-base text-muted-foreground text-center">
                 {mode === "signIn" ? "Sign in to your account" : "Create your account"}
               </Text>

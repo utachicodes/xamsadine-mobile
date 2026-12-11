@@ -1,4 +1,4 @@
-# GëstuSaDine — Mobile
+# XamSaDine — Mobile
 
 [![React Native](https://img.shields.io/badge/React_Native-0.74-61DAFB?style=flat-square&logo=react)](https://reactnative.dev)
 [![Expo](https://img.shields.io/badge/Expo-51-000020?style=flat-square&logo=expo)](https://expo.dev)
@@ -7,7 +7,7 @@
 [![NativeWind](https://img.shields.io/badge/NativeWind-v4-38BDF8?style=flat-square)](https://nativewind.dev)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
 
-Native iOS and Android app for the GëstuSaDine Islamic knowledge platform. Shares the same Convex backend as the web app — all user data syncs in real time across devices.
+Native iOS and Android app for the XamSaDine Islamic knowledge platform. Shares the same Convex backend as the web app — all user data syncs in real time across devices.
 
 ---
 
@@ -59,8 +59,8 @@ Native iOS and Android app for the GëstuSaDine Islamic knowledge platform. Shar
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/utachicodes/gestusadine-mobile.git
-cd gestusadine-mobile
+git clone https://github.com/utachicodes/xamsadine-mobile.git
+cd xamsadine-mobile
 npm install
 ```
 
@@ -93,7 +93,7 @@ npx expo start
 ## Project Structure
 
 ```
-gestusadine-mobile/
+xamsadine-mobile/
 ├── app/
 │   ├── _layout.tsx          # Root layout — ConvexAuthProvider, fonts
 │   ├── index.tsx            # Root redirect (auth-aware)
@@ -135,12 +135,12 @@ gestusadine-mobile/
 
 ## Backend
 
-The mobile app shares the same Convex backend as the web app (`gestusadine`). There is no separate backend — all data (users, conversations, notifications, journal, quizzes, etc.) is real-time synced across web and mobile via Convex reactive queries.
+The mobile app shares the same Convex backend as the web app (`xamsadine`). There is no separate backend — all data (users, conversations, notifications, journal, quizzes, etc.) is real-time synced across web and mobile via Convex reactive queries.
 
 To regenerate Convex types after a backend change:
 
 ```bash
-# From the web (gestusadine) project:
+# From the web (xamsadine) project:
 npx convex dev
 # Then copy convex/_generated/ into the mobile project
 ```
