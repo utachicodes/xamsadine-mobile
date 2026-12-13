@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Backend source of truth lives in the web repo; mobile's
+      # convex/_generated is a copy. Drift must fail CI here, not at runtime.
+      - uses: actions/checkout@v4
+        with:
+          repository: utachicodes/xamsadine
+          path: web
+
+      - name: Check convex/_generated is in sync with web
+        run: diff -r web/convex/_generated convex/_generated
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check app code
+        run: npm run type-check
+
+      - name: Lint
+        run: npm run lint

@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQuery, useMutation } from "convex/react";
 import {
-  ChevronLeft, Heart, Droplets, Moon, Info, Check,
+  ChevronLeft, Droplets, Moon, Info, Check,
 } from "lucide-react-native";
 import { toast } from "sonner-native";
 import { api } from "../../convex/_generated/api";

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Location from "expo-location";
-import { Coordinates, CalculationMethod, PrayerTimes, Prayer } from "adhan";
+import { Coordinates, CalculationMethod, PrayerTimes } from "adhan";
 import { MapPin, RefreshCw, CheckCircle2 } from "lucide-react-native";
 import { useLanguage } from "@/contexts/language";
 import { Colors } from "@/constants/colors";
@@ -73,7 +73,7 @@ export default function PrayerTimesScreen() {
         maghrib: pt.maghrib,
         isha: pt.isha,
       });
-    } catch (e: any) {
+    } catch {
       setError("Could not load prayer times. Please try again.");
     } finally {
       setLoading(false);
