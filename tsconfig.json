@@ -10,5 +10,6 @@
       "@/hooks/*": ["./hooks/*"],
       "@/lib/*": ["./lib/*"]
     }
-  }
+  },
+  "exclude": ["node_modules", "web"]
 }
