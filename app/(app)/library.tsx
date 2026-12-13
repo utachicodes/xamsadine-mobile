@@ -12,7 +12,7 @@ export default function LibraryScreen() {
   const router = useRouter();
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
-  const books = useQuery(api.library.list as any, {});
+  const books = useQuery(api.library.list, {});
 
   const filtered = (books ?? []).filter((b: any) =>
     b.title.toLowerCase().includes(query.toLowerCase()) ||

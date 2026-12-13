@@ -12,8 +12,8 @@ import { Colors } from "@/constants/colors";
 export default function EventsScreen() {
   const router = useRouter();
   const { t } = useLanguage();
-  const events = useQuery(api.events.list as any, {});
-  const register = useMutation(api.events.register as any);
+  const events = useQuery(api.events.list, {});
+  const register = useMutation(api.events.register);
   const [registering, setRegistering] = useState<string | null>(null);
 
   async function handleRegister(eventId: string) {

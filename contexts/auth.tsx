@@ -102,7 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: new Error(userMessage(err, "Sign up failed. Please try again.")) };
     }
     try {
-      await signIn("password", { email: trimmed, password, name: fullName.trim(), gender, flow: "signUp" } as any);
+      await signIn("password", { email: trimmed, password, name: fullName.trim(), ...(gender ? { gender } : {}), flow: "signUp" });
     } catch (err) {
       return { error: new Error(userMessage(err, "Sign up failed. Please try again.")) };
     }

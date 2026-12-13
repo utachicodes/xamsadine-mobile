@@ -175,7 +175,7 @@ export default function PeriodTrackerScreen() {
   async function handleSaveLog() {
     setSavingLog(true);
     try {
-      await logDay({ flow: logFlow as any, symptoms: logSymptoms, notes: logNotes || undefined });
+      await logDay({ flow: logFlow, symptoms: logSymptoms, notes: logNotes || undefined });
       toast.success(t({ en: "Day logged.", fr: "Journée enregistrée." }));
     } catch {
       toast.error(t({ en: "Could not save log.", fr: "Impossible d'enregistrer." }));

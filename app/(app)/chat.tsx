@@ -60,7 +60,7 @@ export function ChatView({ guest = false }: { guest?: boolean }) {
   const revokeShareLink = useMutation(api.conversations.revokeShareLink);
   const serverMessages = useQuery(
     api.conversations.getMessages,
-    conversationId ? { conversationId: conversationId as any } : "skip",
+    conversationId ? { conversationId } : "skip",
   );
 
   // Server is source of truth once a conversation exists (streaming patches
@@ -81,7 +81,7 @@ export function ChatView({ guest = false }: { guest?: boolean }) {
   const handleShare = async () => {
     if (!conversationId) return;
     try {
-      const token = await createShareLink({ conversationId: conversationId as any });
+      const token = await createShareLink({ conversationId });
       setShared(true);
       await Share.share({ message: `https://www.xamsadine.ai/s/${token}` });
     } catch { /* share dismissed/failed — link remains valid server-side */ }
@@ -90,7 +90,7 @@ export function ChatView({ guest = false }: { guest?: boolean }) {
   const handleRevokeShare = async () => {
     if (!conversationId) return;
     try {
-      await revokeShareLink({ conversationId: conversationId as any });
+      await revokeShareLink({ conversationId });
       setShared(false);
     } catch { /* ignore */ }
   };
@@ -122,7 +122,7 @@ export function ChatView({ guest = false }: { guest?: boolean }) {
           messages: history,
           language,
           guestKey: guest ? await getGuestKey() : undefined,
-        } as any);
+        });
         if (guest) setGuestAnswers((n) => n + 1);
         setMessages((prev) => [
           ...prev,
@@ -142,8 +142,8 @@ export function ChatView({ guest = false }: { guest?: boolean }) {
           cid = await createConversation({ title: text.slice(0, 60) });
           setConversationId(cid);
         }
-        await addMessage({ conversationId: cid as any, role: "user", content: text });
-        await generate({ messages: history, language, streamConversationId: cid } as any);
+        await addMessage({ conversationId: cid, role: "user", content: text });
+        await generate({ messages: history, language, streamConversationId: cid });
       }
       setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
     } catch (err: any) {
