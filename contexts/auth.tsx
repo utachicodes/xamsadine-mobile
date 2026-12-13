@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useRef, useEffect } from "react";
 import { useConvexAuth, useAuthActions } from "@convex-dev/auth/react";
-import { useQuery, useMutation, useConvex } from "convex/react";
+import { useQuery, useConvex } from "convex/react";
 import { api } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 

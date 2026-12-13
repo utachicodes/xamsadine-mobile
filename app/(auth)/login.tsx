@@ -23,7 +23,6 @@ const signUpSchema = signInSchema.extend({
   gender: z.enum(["male", "female"]).optional(),
 });
 
-type SignInForm = z.infer<typeof signInSchema>;
 type SignUpForm = z.infer<typeof signUpSchema>;
 
 export default function LoginScreen() {

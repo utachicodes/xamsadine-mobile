@@ -1,0 +1,4 @@
+# CI-only checkout of utachicodes/xamsadine for the convex/_generated drift gate.
+# Never lint or commit it from this repo.
+web/
+node_modules/
