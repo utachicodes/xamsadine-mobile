@@ -2,19 +2,35 @@ import { useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, TextInput, Linking, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { useQuery } from "convex/react";
+import { usePaginatedQuery } from "convex/react";
 import { ChevronLeft, Search, Download, BookOpen } from "lucide-react-native";
 import { api } from "../../convex/_generated/api";
 import { useLanguage } from "@/contexts/language";
 import { Colors } from "@/constants/colors";
 
+// Matches the previous library:list take(50) window, so the first load (and
+// the client-side search scope over it) is unchanged; "load more" pages
+// beyond 50 instead of truncating there. No category arg: this screen has
+// no category filter UI (category is only shown as a badge on each card).
+const PAGE_SIZE = 50;
+
 export default function LibraryScreen() {
   const router = useRouter();
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
-  const books = useQuery(api.library.list, {});
+  const {
+    results: books,
+    isLoading,
+    status,
+    loadMore,
+  } = usePaginatedQuery(api.library.listPage, {}, { initialNumItems: PAGE_SIZE });
 
-  const filtered = (books ?? []).filter((b: any) =>
+  // Booleans extracted up front: comparing `status` against both literals
+  // inside the footer JSX trips TS2367 narrowing on the second comparison.
+  const isLoadingMore = status === "LoadingMore";
+  const canLoadMore = status === "CanLoadMore" || isLoadingMore;
+
+  const filtered = books.filter((b: any) =>
     b.title.toLowerCase().includes(query.toLowerCase()) ||
     b.author.toLowerCase().includes(query.toLowerCase())
   );
@@ -49,7 +65,7 @@ export default function LibraryScreen() {
         </View>
       </View>
 
-      {books === undefined ? (
+      {isLoading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={Colors.primary} />
         </View>
@@ -66,6 +82,26 @@ export default function LibraryScreen() {
                 {t({ en: "No books found.", fr: "Aucun livre trouvé." })}
               </Text>
             </View>
+          }
+          ListFooterComponent={
+            canLoadMore ? (
+              <View className="items-center mt-4">
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: isLoadingMore }}
+                  disabled={isLoadingMore}
+                  onPress={() => loadMore(PAGE_SIZE)}
+                  className="flex-row items-center justify-center gap-2 bg-primary/10 rounded-xl px-6"
+                  style={{ minHeight: 44 }}
+                >
+                  <Text className="text-primary font-sans-medium text-sm">
+                    {isLoadingMore
+                      ? t({ en: "Loading…", fr: "Chargement…" })
+                      : t({ en: "Load more", fr: "Charger plus" })}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : null
           }
           renderItem={({ item }: { item: any }) => (
             <View className="bg-white border border-border rounded-2xl p-4">
