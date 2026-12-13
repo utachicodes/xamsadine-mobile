@@ -41,7 +41,7 @@ export default function QuranScreen() {
         ItemSeparatorComponent={() => <View className="h-px bg-border/60 mx-2" />}
         renderItem={({ item }) => (
           <TouchableOpacity
-            onPress={() => router.push(`/(app)/quran/${item.number}` as any)}
+            onPress={() => router.push({ pathname: "/(app)/quran/[number]", params: { number: item.number } })}
             className="flex-row items-center py-4 gap-4"
           >
             <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center flex-shrink-0">

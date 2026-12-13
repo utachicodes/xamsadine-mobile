@@ -507,7 +507,7 @@ export default function PeriodTrackerScreen() {
                     </View>
                     {/* Progress bar */}
                     <View style={{ height: 6, borderRadius: 3, backgroundColor: Colors.muted, overflow: "hidden" }}>
-                      <View style={{ height: 6, borderRadius: 3, backgroundColor: "#22c55e", width: `${Math.round(pct * 100)}%` as any }} />
+                      <View style={{ height: 6, borderRadius: 3, backgroundColor: "#22c55e", width: `${Math.round(pct * 100)}%` }} />
                     </View>
                     {/* Owed */}
                     {owedRows.map((row) => (
