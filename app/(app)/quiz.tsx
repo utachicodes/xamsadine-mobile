@@ -29,15 +29,17 @@ export default function QuizScreen() {
   const [error, setError] = useState<string | null>(null);
 
   // Result already submitted this session, else today's persisted attempt
-  // (revisit). correctIndex/explanation come from the submit response;
-  // for a persisted attempt they are read off the quiz doc, which the
-  // backend only ever reveals alongside an attempt in this screen.
+  // (revisit). correctIndex/explanation come from the submit response; on
+  // revisit they come from getTodaysAttempt (post-answer reveal — the
+  // backend strips correctIndex from getTodayQuiz pre-answer).
+  // Transitional fallback to todayQuiz.* until that backend deploys
+  // (CONVEX_DEPLOYMENT missing locally); drop it after deploy.
   const completed = result ?? (todayAttempt && todayQuiz
     ? {
         correct: todayAttempt.correct,
         xpEarned: todayAttempt.xpEarned,
-        correctIndex: todayQuiz.correctIndex,
-        explanation: todayQuiz.explanation,
+        correctIndex: todayAttempt.correctIndex ?? todayQuiz.correctIndex,
+        explanation: todayAttempt.explanation ?? todayQuiz.explanation,
       }
     : null);
   const answeredIndex = result ? selectedIndex : todayAttempt?.selectedIndex ?? null;
