@@ -168,7 +168,7 @@ export default function DashboardScreen() {
               </View>
               <View className="flex-row items-center gap-1.5">
                 <Trophy size={14} color="rgba(255,255,255,0.8)" />
-                <Text className="text-white/80 text-sm font-sans">{(stats as any).quizzesTaken ?? 0} {t({ en: "quizzes", fr: "quiz" })}</Text>
+                <Text className="text-white/80 text-sm font-sans">{stats.quizzesTaken ?? 0} {t({ en: "quizzes", fr: "quiz" })}</Text>
               </View>
             </View>
           </View>

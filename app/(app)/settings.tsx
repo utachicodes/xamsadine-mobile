@@ -22,8 +22,8 @@ export default function SettingsScreen() {
   const [registering, setRegistering] = useState(false);
   const [locating, setLocating] = useState(false);
 
-  const notifSettings = useQuery(api.notifications.getMySettings as any);
-  const saveSettings = useMutation(api.notifications.saveSettings as any);
+  const notifSettings = useQuery(api.notifications.getMySettings);
+  const saveSettings = useMutation(api.notifications.saveSettings);
 
   useEffect(() => {
     Notifications.getPermissionsAsync().then(({ status }) => {
@@ -80,7 +80,7 @@ export default function SettingsScreen() {
         asrEnabled: true,
         maghribEnabled: true,
         ishaEnabled: true,
-      } as any);
+      });
       toast.success(t({ en: "Location saved. Prayer notifications active.", fr: "Localisation enregistrée. Prières activées." }));
     } catch {
       toast.error(t({ en: "Could not get location.", fr: "Impossible d'obtenir la localisation." }));
@@ -91,7 +91,7 @@ export default function SettingsScreen() {
 
   async function togglePrayerNotif(value: boolean) {
     try {
-      await saveSettings({ prayerEnabled: value } as any);
+      await saveSettings({ prayerEnabled: value });
       toast.success(t({ en: "Saved.", fr: "Enregistré." }));
     } catch {
       toast.error(t({ en: "Failed to save.", fr: "Erreur lors de la sauvegarde." }));
@@ -99,11 +99,11 @@ export default function SettingsScreen() {
   }
 
   async function toggleQuranNotif(value: boolean) {
-    try { await saveSettings({ quranEnabled: value } as any); } catch {}
+    try { await saveSettings({ quranEnabled: value }); } catch {}
   }
 
   async function toggleDailyNotif(value: boolean) {
-    try { await saveSettings({ dailyContentEnabled: value } as any); } catch {}
+    try { await saveSettings({ dailyContentEnabled: value }); } catch {}
   }
 
   async function handleSignOut() {
@@ -121,7 +121,7 @@ export default function SettingsScreen() {
     );
   }
 
-  const hasLocation = !!(notifSettings as any)?.latitude;
+  const hasLocation = !!notifSettings?.latitude;
 
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <View className="mb-5">
@@ -224,7 +224,7 @@ export default function SettingsScreen() {
                     ? (
                       <View className="flex-row items-center gap-2">
                         <Switch
-                          value={!!(notifSettings as any)?.prayerEnabled}
+                          value={!!notifSettings?.prayerEnabled}
                           onValueChange={togglePrayerNotif}
                           trackColor={{ true: Colors.primary }}
                           thumbColor="white"
@@ -242,7 +242,7 @@ export default function SettingsScreen() {
                 border
                 right={
                   <Switch
-                    value={(notifSettings as any)?.quranEnabled !== false}
+                    value={notifSettings?.quranEnabled !== false}
                     onValueChange={toggleQuranNotif}
                     trackColor={{ true: Colors.primary }}
                     thumbColor="white"
@@ -258,7 +258,7 @@ export default function SettingsScreen() {
                 border={false}
                 right={
                   <Switch
-                    value={(notifSettings as any)?.dailyContentEnabled !== false}
+                    value={notifSettings?.dailyContentEnabled !== false}
                     onValueChange={toggleDailyNotif}
                     trackColor={{ true: Colors.primary }}
                     thumbColor="white"

@@ -22,8 +22,8 @@ export default function JournalScreen() {
   const router = useRouter();
   const { t } = useLanguage();
 
-  const entries = useQuery(api.journal.getEntries as any, {});
-  const createEntry = useMutation(api.journal.createEntry as any);
+  const entries = useQuery(api.journal.getEntries, {});
+  const createEntry = useMutation(api.journal.createEntry);
 
   const [showModal, setShowModal] = useState(false);
   const [title, setTitle] = useState("");

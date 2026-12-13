@@ -8,6 +8,7 @@ import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { convex } from "./convex";
+import { api } from "../convex/_generated/api";
 
 // Tell Expo how to handle incoming notifications while app is foregrounded
 Notifications.setNotificationHandler({
@@ -51,5 +52,5 @@ export async function savePushTokenToConvex(): Promise<void> {
 
   // Store the Expo Push Token in the pushSubscriptions table.
   // We reuse the same table with `endpoint` = the Expo push token.
-  await convex.mutation("notifications:saveExpoPushToken" as any, { token });
+  await convex.mutation(api.notifications.saveExpoPushToken, { token });
 }
