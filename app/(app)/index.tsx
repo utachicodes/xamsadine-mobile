@@ -243,12 +243,12 @@ export default function DashboardScreen() {
             <Text className="text-base font-sans-semibold text-foreground mb-3">{t({ en: "Daily Quiz", fr: "Quiz du jour" })}</Text>
             <TouchableOpacity
               className="bg-white border border-border rounded-2xl p-5"
-              onPress={() => router.push("/(app)/quiz" as any)}
+              onPress={() => router.push("/(app)/quiz")}
             >
               <View className="flex-row justify-between items-center">
                 <View className="flex-1 mr-3">
                   <Text className="text-xs font-sans-medium text-primary uppercase tracking-widest mb-1">
-                    +{20} XP
+                    +{todayQuiz.difficulty === "hard" ? 50 : todayQuiz.difficulty === "medium" ? 25 : 10} XP
                   </Text>
                   <Text className="text-foreground font-sans-medium text-base" numberOfLines={2}>
                     {todayQuiz.question}
