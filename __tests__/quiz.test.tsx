@@ -66,4 +66,48 @@ describe("QuizScreen", () => {
     expect(screen.getByText("Five")).toBeTruthy();
     expect(screen.getByText("Submit answer")).toBeTruthy();
   });
+
+  it("on revisit, reveals the result from getTodaysAttempt, not the quiz doc", () => {
+    useQueryMock
+      .mockReturnValueOnce({
+        _id: "quiz1",
+        category: "Prayer",
+        date: new Date().setHours(0, 0, 0, 0),
+        difficulty: "easy",
+        question: "How many obligatory prayers are there each day?",
+        options: ["Three", "Five", "Seven"],
+        // Decoy pre-answer values: the post-answer reveal must win.
+        correctIndex: 0,
+        explanation: "Decoy explanation from the quiz doc.",
+      })
+      .mockReturnValueOnce({
+        _id: "attempt1",
+        quizId: "quiz1",
+        selectedIndex: 1,
+        correct: true,
+        xpEarned: 10,
+        attemptedAt: new Date().setHours(0, 0, 0, 0),
+        correctIndex: 1,
+        explanation: "The five daily prayers.",
+      });
+
+    render(<QuizScreen />);
+
+    expect(screen.getByText("Correct, mashaAllah!")).toBeTruthy();
+    expect(screen.getByText("+10 XP")).toBeTruthy();
+    expect(screen.getByText("The five daily prayers.")).toBeTruthy();
+    expect(screen.queryByText("Decoy explanation from the quiz doc.")).toBeNull();
+    expect(screen.queryByText("Submit answer")).toBeNull();
+    // The correct pick ("Five") is marked: its row carries the primary
+    // highlight, unlike the unmarked "Three" row.
+    const rowClassName = (option: string) => {
+      let node: typeof screen.getByText extends (...args: never[]) => infer R ? R | null : never = screen.getByText(option);
+      while (node && !(node.props?.className as string | undefined)?.includes("rounded-2xl")) {
+        node = node.parent;
+      }
+      return (node?.props?.className as string | undefined) ?? "";
+    };
+    expect(rowClassName("Five")).toContain("primary");
+    expect(rowClassName("Three")).not.toContain("primary");
+  });
 });
