@@ -16,3 +16,4 @@ yarn-debug.*
 yarn-error.*
 .DS_Store
 Thumbs.db
+web/
