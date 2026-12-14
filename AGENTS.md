@@ -6,15 +6,23 @@ This repo's `convex/` holds only copied `_generated/` types — never edit by
 hand; re-copy from web after backend changes (see xamsadine AGENTS.md).
 
 ## Verify
-- `npm run type-check` (only gate today: no tests, no CI yet)
+- `npm run type-check && npm test && npm run lint` (CI runs all three
+  plus the `convex/_generated` drift diff against web)
 - Start: `npm start` · builds: `npm run build:ios` / `build:android` (EAS)
 
+Convex calls are NOT type-validated by `tsc`: `convex/_generated`
+imports web modules that do not exist in this repo, so with
+`skipLibCheck` the `api` object types collapse and even
+`api.nonexistentModule.foo` compiles (verified 2026-12-14, exit 0).
+A backend rename therefore fails at runtime, never in CI. The CI
+drift diff catches stale copies of `_generated`, not renamed
+functions. Accepted for now (issue #10, option b: honesty over a
+false sense of safety); vendoring web's `convex/*.ts` as type-only
+siblings is the alternative if this bites.
+
 ## Rules
-- Branch + PR. Known seed gaps (fix in small PRs, in this order):
-  1. stale `_generated` (lists removed `naboopay`, missing newer modules)
-     + Convex SDK ^1.12 vs web ^1.41 — resync + align;
-  2. placeholder IDs: `app.json` EAS `projectId`, `eas.json` Apple IDs;
-  3. `LICENSE` file missing though README links it;
-  4. `lint` script exists but eslint isn't installed/configured;
-  5. add CI (type-check) and first tests.
+- Branch + PR. Remaining seed gap: placeholder IDs (`app.json` EAS
+  `projectId`, `eas.json` Apple IDs, issue #9). The earlier gaps
+  (stale `_generated`, missing LICENSE, unconfigured lint, no CI or
+  tests) are done.
 - Avoid new `as any` on Convex calls — they're the type-drift symptom.
