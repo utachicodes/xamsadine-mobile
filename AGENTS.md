@@ -6,9 +6,9 @@ This repo's `convex/` holds only copied `_generated/` types — never edit by
 hand; re-copy from web after backend changes (see xamsadine AGENTS.md).
 
 ## Verify
-- `npm run type-check && npm test && npm run lint` (CI runs all three
+- `bun run type-check && bun run test && bun run lint` (CI runs all three
   plus the `convex/_generated` drift diff against web)
-- Start: `npm start` · builds: `npm run build:ios` / `build:android` (EAS)
+- Start: `bun run start` · builds: `bun run build:ios` / `build:android` (EAS; EAS cloud builds may still resolve with npm if they ignore bun.lock — first real EAS build should confirm)
 
 Convex calls are NOT type-validated by `tsc`: `convex/_generated`
 imports web modules that do not exist in this repo, so with

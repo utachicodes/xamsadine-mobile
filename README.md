@@ -47,8 +47,8 @@ Native iOS and Android app for the XamSaDine Islamic knowledge platform. Shares 
 ## Prerequisites
 
 - Node.js 20+
-- Expo CLI: `npm install -g expo-cli`
-- EAS CLI: `npm install -g eas-cli`
+- Expo CLI: `bun install -g expo-cli`
+- EAS CLI: `bun install -g eas-cli`
 - iOS: Xcode 15+ on macOS (required for iOS builds and simulator)
 - Android: Android Studio with an emulator
 
@@ -61,7 +61,7 @@ Native iOS and Android app for the XamSaDine Islamic knowledge platform. Shares 
 ```bash
 git clone https://github.com/utachicodes/xamsadine-mobile.git
 cd xamsadine-mobile
-npm install
+bun install
 ```
 
 ### 2. Configure environment
