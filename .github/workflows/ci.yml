@@ -27,15 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+      - uses: oven-sh/setup-bun@v2
 
-      - run: npm ci
+      - run: bun install --frozen-lockfile
 
       - name: Type-check app code
-        run: npm run type-check
+        run: bun run type-check
 
       - name: Test
-        run: npm test
+        run: bun run test
 
       - name: Lint
-        run: npm run lint
+        run: bun run lint
