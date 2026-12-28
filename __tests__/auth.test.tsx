@@ -94,6 +94,10 @@ describe("AuthProvider", () => {
 });
 
 describe("LoginScreen", () => {
+  // The first render in a cold cache compiles React Native lazily and has
+  // taken more than the 5 s default on CI runners.
+  jest.setTimeout(30_000);
+
   async function submitSignIn() {
     render(
       <AuthProvider>
