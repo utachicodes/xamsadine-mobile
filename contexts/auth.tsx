@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useRef, useEffect } from "react";
 import { useConvexAuth, useAuthActions } from "@convex-dev/auth/react";
-import { useQuery, useConvex } from "convex/react";
+import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 
@@ -56,7 +56,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const { signIn, signOut: convexSignOut } = useAuthActions();
   const currentUser = useQuery(api.users.currentUser);
-  const convex = useConvex();
 
   const wasAuthenticatedRef = useRef<boolean | null>(null);
 
@@ -75,34 +74,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const profile = useMemo(() => toUserProfile(currentUser ?? null), [currentUser]);
   const isAdmin = useMemo(() => profile?.role === "admin" || profile?.role === "system", [profile]);
 
+  // The backend registers one provider, "credentials" (web convex/auth.ts),
+  // which both signs in and signs up: an unknown email creates an account.
+  // Account existence is deliberately not queryable from the client.
   async function signInWithPassword({ email, password }: { email: string; password: string }) {
-    const trimmed = email.toLowerCase().trim();
     try {
-      const exists = await convex.query(api.users.checkEmailExists, { email: trimmed });
-      if (!exists) throw new Error("Invalid email or password.");
-    } catch (e: any) {
-      if (e?.message?.includes("Invalid email")) throw e;
-      throw new Error("Connection error. Please try again.");
-    }
-    try {
-      await signIn("password", { email: trimmed, password, flow: "signIn" });
+      await signIn("credentials", { email: email.toLowerCase().trim(), password });
     } catch (err) {
-      throw new Error(userMessage(err, "Invalid email or password."));
+      throw new Error(userMessage(err, "Sign in failed. Please try again."));
     }
   }
 
   async function signUp({ email, password, fullName, gender }: {
     email: string; password: string; fullName: string; gender?: Gender;
   }) {
-    const trimmed = email.toLowerCase().trim();
     if (!fullName?.trim()) return { error: new Error("Please enter your full name.") };
     try {
-      await convex.mutation(api.users.prepareSignup, { email: trimmed });
-    } catch (err) {
-      return { error: new Error(userMessage(err, "Sign up failed. Please try again.")) };
-    }
-    try {
-      await signIn("password", { email: trimmed, password, name: fullName.trim(), ...(gender ? { gender } : {}), flow: "signUp" });
+      await signIn("credentials", {
+        email: email.toLowerCase().trim(),
+        password,
+        name: fullName.trim(),
+        ...(gender ? { gender } : {}),
+      });
     } catch (err) {
       return { error: new Error(userMessage(err, "Sign up failed. Please try again.")) };
     }
