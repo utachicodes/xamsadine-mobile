@@ -204,6 +204,12 @@ export default function LoginScreen() {
               />
             )}
 
+            {mode === "signIn" && (
+              <Text className="text-xs text-muted-foreground font-sans">
+                Signing in with a new email creates an account for it.
+              </Text>
+            )}
+
             {/* Submit */}
             <TouchableOpacity
               onPress={form.handleSubmit(onSubmit)}

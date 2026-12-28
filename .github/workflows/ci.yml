@@ -31,6 +31,11 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      # tsc cannot see Convex function names (AGENTS.md), so check them
+      # against the backend source.
+      - name: Check Convex calls exist in the backend
+        run: node scripts/check-convex-contract.js web/convex
+
       - name: Type-check app code
         run: bun run type-check
 
